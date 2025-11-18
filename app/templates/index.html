@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Демонстрация AES-GCM и ChaCha20-Poly1305</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+
+<body>
+    <header>
+        <h1>Актуальные алгоритмы шифрования</h1>
+        <p>AES-GCM, ChaCha20-Poly1305, RSA, ECC</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Симметричное шифрование</h2>
+            <label>
+                Алгоритм
+                <select id="algorithm-select"></select>
+            </label>
+            <label>
+                Входной текст
+                <textarea id="plaintext" rows="3" placeholder="Введите текст для шифрования"></textarea>
+            </label>
+            <label>
+                Associated Data (AAD)
+                <input id="aad" type="text" placeholder="Необязательно" />
+            </label>
+            <div class="actions">
+                <button id="encrypt-btn">Зашифровать</button>
+                <button id="decrypt-btn" class="secondary">Расшифровать</button>
+            </div>
+            <div class="result">
+                <h3>Результат</h3>
+                <pre id="symmetric-output">—</pre>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Генерация асимметричных ключей</h2>
+            <div class="keygen-controls">
+                <button data-key-type="RSA">RSA (2048)</button>
+                <button data-key-type="ECC">ECC (SECP256R1)</button>
+            </div>
+            <pre id="keygen-output">—</pre>
+        </section>
+
+        <section class="card">
+            <h2>Быстрый бенчмарк</h2>
+            <div class="actions">
+                <button id="perf-aes">AES-GCM</button>
+                <button id="perf-chacha">ChaCha20-Poly1305</button>
+            </div>
+            <table id="perf-table">
+                <thead>
+                    <tr>
+                        <th>Размер (байт)</th>
+                        <th>Среднее время (мкс)</th>
+                        <th>Пропускная способность (MB/s)</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        window.APP_CONFIG = JSON.parse('{{ {"algorithms": algorithms, "defaultAlgorithm": default_algorithm} | tojson | safe }}');
+    </script>
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
