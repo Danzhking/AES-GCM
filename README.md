@@ -6,7 +6,6 @@
 
 - Python 3.11+
 - Flask
-- Чистые реализации AES-GCM и ChaCha20-Poly1305 (без внешних крипто-библиотек)
 - pytest + встроенные замеры `time.perf_counter`
 
 ## Быстрый старт
@@ -23,7 +22,7 @@ flask run --reload
 
 ## Структура
 
-- `app/crypto/primitives.py` — чистые реализации AES-GCM и ChaCha20-Poly1305
+- `app/crypto/primitives.py` — реализации AES-GCM и ChaCha20-Poly1305
 - `app/crypto/symmetric.py` — высокоуровневые обёртки (генерация ключей/nonce, AAD, base64-представление)
 - `app/crypto/asymmetric.py` — генерация ключей RSA и ECC, сериализация PEM
 - `app/performance.py` — функции замера производительности
