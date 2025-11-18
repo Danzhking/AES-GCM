@@ -6,53 +6,97 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Демонстрация AES-GCM и ChaCha20-Poly1305</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
     <header>
-        <h1>Актуальные алгоритмы шифрования</h1>
+        <h1>🔐 Актуальные алгоритмы шифрования</h1>
         <p>AES-GCM, ChaCha20-Poly1305, RSA, ECC</p>
     </header>
 
     <main>
         <section class="card">
-            <h2>Симметричное шифрование</h2>
-            <label>
-                Алгоритм
-                <select id="algorithm-select"></select>
-            </label>
-            <label>
-                Входной текст
-                <textarea id="plaintext" rows="3" placeholder="Введите текст для шифрования"></textarea>
-            </label>
-            <label>
-                Associated Data (AAD)
-                <input id="aad" type="text" placeholder="Необязательно" />
-            </label>
-            <div class="actions">
-                <button id="encrypt-btn">Зашифровать</button>
-                <button id="decrypt-btn" class="secondary">Расшифровать</button>
+            <h2>📝 Симметричное шифрование</h2>
+            <div class="input-mode-toggle">
+                <button class="mode-btn active" data-mode="text">Текст</button>
+                <button class="mode-btn" data-mode="file">Файл</button>
             </div>
-            <div class="result">
-                <h3>Результат</h3>
-                <pre id="symmetric-output">—</pre>
+            
+            <div id="text-mode" class="input-mode">
+                <label>
+                    Алгоритм
+                    <select id="algorithm-select"></select>
+                </label>
+                <label>
+                    Входной текст
+                    <textarea id="plaintext" rows="4" placeholder="Введите текст для шифрования"></textarea>
+                </label>
+                <label>
+                    Associated Data (AAD)
+                    <input id="aad" type="text" placeholder="Необязательно" />
+                </label>
+                <div class="actions">
+                    <button id="encrypt-btn" class="primary">🔒 Зашифровать</button>
+                    <button id="decrypt-btn" class="secondary">🔓 Расшифровать</button>
+                </div>
+            </div>
+
+            <div id="file-mode" class="input-mode" style="display: none;">
+                <label>
+                    Алгоритм
+                    <select id="file-algorithm-select"></select>
+                </label>
+                <label>
+                    Файл для обработки
+                    <input id="file-input" type="file" />
+                    <div id="file-info" class="file-info"></div>
+                </label>
+                <label>
+                    Associated Data (AAD)
+                    <input id="file-aad" type="text" placeholder="Необязательно" />
+                </label>
+                <div class="actions">
+                    <button id="file-encrypt-btn" class="primary">🔒 Зашифровать файл</button>
+                    <button id="file-decrypt-btn" class="secondary">🔓 Расшифровать файл</button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <h3>Результат</h3>
+                    <button id="toggle-json" class="toggle-btn">📄 Показать JSON</button>
+                </div>
+                <div id="result-display" class="result-display">
+                    <div id="result-content"></div>
+                </div>
+                <pre id="symmetric-output" class="json-output" style="display: none;">—</pre>
             </div>
         </section>
 
         <section class="card">
-            <h2>Генерация асимметричных ключей</h2>
+            <h2>🔑 Генерация асимметричных ключей</h2>
             <div class="keygen-controls">
-                <button data-key-type="RSA">RSA (2048)</button>
-                <button data-key-type="ECC">ECC (SECP256R1)</button>
+                <button data-key-type="RSA" class="keygen-btn">RSA (2048)</button>
+                <button data-key-type="ECC" class="keygen-btn">ECC (SECP256R1)</button>
             </div>
-            <pre id="keygen-output">—</pre>
+            <div class="result-header">
+                <h3>Результат</h3>
+                <button id="toggle-keygen-json" class="toggle-btn">📄 Показать JSON</button>
+            </div>
+            <div id="keygen-display" class="result-display"></div>
+            <pre id="keygen-output" class="json-output" style="display: none;">—</pre>
         </section>
 
-        <section class="card">
-            <h2>Быстрый бенчмарк</h2>
+        <section class="card perf-section">
+            <h2>⚡ Производительность</h2>
             <div class="actions">
-                <button id="perf-aes">AES-GCM</button>
-                <button id="perf-chacha">ChaCha20-Poly1305</button>
+                <button id="perf-aes" class="perf-btn">AES-GCM</button>
+                <button id="perf-chacha" class="perf-btn">ChaCha20-Poly1305</button>
+                <button id="perf-both" class="perf-btn">Сравнить оба</button>
+            </div>
+            <div id="perf-chart-container" style="display: none;">
+                <canvas id="perf-chart"></canvas>
             </div>
             <table id="perf-table">
                 <thead>

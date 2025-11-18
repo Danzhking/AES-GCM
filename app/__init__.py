@@ -10,6 +10,7 @@ from .performance import gather_symmetric_metrics
 
 def create_app() -> Flask:
     app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB max file size
 
     @app.get("/")
     def index():
@@ -21,6 +22,46 @@ def create_app() -> Flask:
 
     @app.post("/api/symmetric")
     def symmetric_handler():
+        # Check if file upload
+        if "file" in request.files:
+            file = request.files["file"]
+            if file.filename:
+                action = request.form.get("action", "encrypt")
+                algorithm = request.form.get("algorithm", "AES-GCM")
+                aad = request.form.get("aad")
+                key = request.form.get("key")
+                nonce = request.form.get("nonce")
+                
+                try:
+                    file_data = file.read()
+                    if action == "encrypt":
+                        result = encrypt_message(
+                            algorithm=algorithm,
+                            plaintext=file_data,
+                            aad=aad.encode("utf-8") if aad else None,
+                            key=base64.b64decode(key) if key else None,
+                            nonce=base64.b64decode(nonce) if nonce else None,
+                        )
+                        return jsonify(result)
+                    
+                    if action == "decrypt":
+                        # For decrypt, file_data is the ciphertext (binary)
+                        result = decrypt_message(
+                            algorithm=algorithm,
+                            ciphertext=file_data,
+                            aad=aad.encode("utf-8") if aad else None,
+                            key=base64.b64decode(key) if key else None,
+                            nonce=base64.b64decode(nonce) if nonce else None,
+                        )
+                        # Return as base64 for file download
+                        return jsonify({
+                            **result,
+                            "fileData": result.get("plaintextBase64", "")
+                        })
+                except Exception as exc:  # noqa: BLE001
+                    return jsonify({"error": str(exc)}), 400
+        
+        # JSON payload (text mode)
         payload = request.get_json(force=True)
         action = payload.get("action", "encrypt")
         algorithm = payload.get("algorithm", "AES-GCM")
