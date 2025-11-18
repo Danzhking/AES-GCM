@@ -68,15 +68,26 @@ def decrypt_message(
     aad: bytes | None,
     key: bytes,
     nonce: bytes,
+    is_binary: bool = False,
 ) -> dict[str, Any]:
     cfg = _get_algorithm_config(algorithm)
     cipher = cfg["class"](key)
     plaintext = cipher.decrypt(nonce, ciphertext, aad)
-    return {
+
+    result = {
         "algorithm": algorithm,
-        "plaintext": plaintext.decode("utf-8", errors="strict"),
         "plaintextBase64": base64.b64encode(plaintext).decode(),
     }
+
+    # Only try to decode as UTF-8 string if it's not binary data
+    if not is_binary:
+        try:
+            result["plaintext"] = plaintext.decode("utf-8", errors="strict")
+        except UnicodeDecodeError:
+            # If UTF-8 decoding fails, treat as binary anyway
+            result["plaintext"] = plaintext.decode("utf-8", errors="replace")
+
+    return result
 
 
 def format_materials(result: EncryptionResult | bytes) -> dict[str, Any]:

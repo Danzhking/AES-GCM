@@ -48,7 +48,7 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
         const mode = btn.dataset.mode;
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        
+
         if (mode === "text") {
             textMode.style.display = "block";
             fileMode.style.display = "none";
@@ -91,12 +91,12 @@ function renderJson(target, payload) {
 function renderResult(payload, isFile = false) {
     const container = resultContent;
     container.innerHTML = "";
-    
+
     if (payload.error) {
         container.innerHTML = `<div class="field"><div class="field-label">Ошибка</div><div class="field-value" style="color: #ff6b6b;">${payload.error}</div></div>`;
         return;
     }
-    
+
     if (payload.plaintext) {
         const field = document.createElement("div");
         field.className = "field";
@@ -106,7 +106,7 @@ function renderResult(payload, isFile = false) {
         `;
         container.appendChild(field);
     }
-    
+
     if (payload.ciphertext) {
         const field = document.createElement("div");
         field.className = "field";
@@ -117,7 +117,7 @@ function renderResult(payload, isFile = false) {
         `;
         container.appendChild(field);
     }
-    
+
     if (payload.key) {
         const keyField = document.createElement("div");
         keyField.className = "field";
@@ -128,7 +128,7 @@ function renderResult(payload, isFile = false) {
         `;
         container.appendChild(keyField);
     }
-    
+
     if (payload.nonce) {
         const nonceField = document.createElement("div");
         nonceField.className = "field";
@@ -139,7 +139,7 @@ function renderResult(payload, isFile = false) {
         `;
         container.appendChild(nonceField);
     }
-    
+
     if (isFile && payload.fileData) {
         const downloadBtn = document.createElement("button");
         downloadBtn.className = "download-btn primary";
@@ -155,7 +155,7 @@ function renderResult(payload, isFile = false) {
         };
         container.appendChild(downloadBtn);
     }
-    
+
     if (payload.ciphertext && isFile) {
         const downloadBtn = document.createElement("button");
         downloadBtn.className = "download-btn secondary";
@@ -256,7 +256,7 @@ async function handleFileEncrypt() {
         resultContent.innerHTML = '<div class="field"><div class="field-value" style="color: #ff6b6b;">Выберите файл для шифрования</div></div>';
         return;
     }
-    
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("action", "encrypt");
@@ -264,7 +264,7 @@ async function handleFileEncrypt() {
     if (fileAadInput.value) {
         formData.append("aad", fileAadInput.value);
     }
-    
+
     try {
         const payload = await callApi("/api/symmetric", {
             method: "POST",
@@ -289,12 +289,12 @@ async function handleFileDecrypt() {
         resultContent.innerHTML = '<div class="field"><div class="field-value" style="color: #ff6b6b;">Выберите файл для расшифровки</div></div>';
         return;
     }
-    
+
     if (!state.key || !state.nonce) {
         resultContent.innerHTML = '<div class="field"><div class="field-value" style="color: #ff6b6b;">Нет сохранённых ключа и nonce. Сначала выполните шифрование.</div></div>';
         return;
     }
-    
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("action", "decrypt");
@@ -304,7 +304,7 @@ async function handleFileDecrypt() {
     if (fileAadInput.value) {
         formData.append("aad", fileAadInput.value);
     }
-    
+
     try {
         const payload = await callApi("/api/symmetric", {
             method: "POST",
@@ -328,19 +328,19 @@ async function handleKeygen(type) {
             body: JSON.stringify({ type }),
         });
         keygenDisplay.innerHTML = `
-            <div class="field">
-                <div class="field-label">Тип ключа</div>
-                <div class="field-value">${type}</div>
-            </div>
-            <div class="field">
-                <div class="field-label">Публичный ключ</div>
-                <div class="field-value long">${payload.publicKey.substring(0, 200)}...</div>
-            </div>
-            <div class="field">
-                <div class="field-label">Приватный ключ</div>
-                <div class="field-value long">${payload.privateKey.substring(0, 200)}...</div>
-            </div>
-        `;
+        <div class="field">
+            <div class="field-label">Тип ключа</div>
+            <div class="field-value">${type}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Публичный ключ</div>
+            <div class="field-value long">${payload.publicKeyPem.substring(0, 200)}...</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Приватный ключ</div>
+            <div class="field-value long">${payload.privateKeyPem.substring(0, 200)}...</div>
+        </div>
+    `;
         renderJson(keygenOutput, payload);
     } catch (error) {
         keygenDisplay.innerHTML = `<div class="field"><div class="field-value" style="color: #ff6b6b;">${error.message}</div></div>`;
@@ -393,14 +393,14 @@ function renderPerformanceTable(payload) {
 function renderPerformanceChart(payload, algorithm) {
     perfChartContainer.style.display = "block";
     const ctx = document.getElementById("perf-chart").getContext("2d");
-    
+
     if (perfChart) {
         perfChart.destroy();
     }
-    
+
     const sizes = payload.measurements.map((m) => m.messageSize);
     const throughputs = payload.measurements.map((m) => m.throughputMBs);
-    
+
     perfChart = new Chart(ctx, {
         type: "line",
         data: {
@@ -443,15 +443,15 @@ function renderPerformanceChart(payload, algorithm) {
 function renderPerformanceChartBoth(aesData, chachaData) {
     perfChartContainer.style.display = "block";
     const ctx = document.getElementById("perf-chart").getContext("2d");
-    
+
     if (perfChart) {
         perfChart.destroy();
     }
-    
+
     const sizes = aesData.measurements.map((m) => m.messageSize);
     const aesThroughputs = aesData.measurements.map((m) => m.throughputMBs);
     const chachaThroughputs = chachaData.measurements.map((m) => m.throughputMBs);
-    
+
     perfChart = new Chart(ctx, {
         type: "line",
         data: {
@@ -460,16 +460,16 @@ function renderPerformanceChartBoth(aesData, chachaData) {
                 {
                     label: "AES-GCM",
                     data: aesThroughputs,
-                    borderColor: "#66fcf1",
-                    backgroundColor: "rgba(102, 252, 241, 0.1)",
+                    borderColor: "#4a90e2",
+                    backgroundColor: "rgba(74, 144, 226, 0.1)",
                     tension: 0.4,
                     fill: true,
                 },
                 {
                     label: "ChaCha20-Poly1305",
                     data: chachaThroughputs,
-                    borderColor: "#45a29e",
-                    backgroundColor: "rgba(69, 162, 158, 0.1)",
+                    borderColor: "#7ed321",
+                    backgroundColor: "rgba(126, 211, 33, 0.1)",
                     tension: 0.4,
                     fill: true,
                 },

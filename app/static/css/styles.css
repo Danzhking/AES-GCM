@@ -173,13 +173,15 @@ button.secondary:hover {
     border-color: var(--primary);
 }
 
-.keygen-btn, .perf-btn {
+.keygen-btn,
+.perf-btn {
     background: rgba(102, 252, 241, 0.15);
     color: var(--primary);
     border: 1px solid rgba(102, 252, 241, 0.3);
 }
 
-.keygen-btn:hover, .perf-btn:hover {
+.keygen-btn:hover,
+.perf-btn:hover {
     background: rgba(102, 252, 241, 0.25);
     border-color: var(--primary);
     transform: translateY(-2px);
@@ -310,11 +312,11 @@ button.secondary:hover {
     body {
         padding: 1rem;
     }
-    
+
     header h1 {
         font-size: 2rem;
     }
-    
+
     .card {
         padding: 1.5rem;
     }

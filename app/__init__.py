@@ -31,7 +31,7 @@ def create_app() -> Flask:
                 aad = request.form.get("aad")
                 key = request.form.get("key")
                 nonce = request.form.get("nonce")
-                
+
                 try:
                     file_data = file.read()
                     if action == "encrypt":
@@ -43,7 +43,7 @@ def create_app() -> Flask:
                             nonce=base64.b64decode(nonce) if nonce else None,
                         )
                         return jsonify(result)
-                    
+
                     if action == "decrypt":
                         # For decrypt, file_data is the ciphertext (binary)
                         result = decrypt_message(
@@ -52,15 +52,15 @@ def create_app() -> Flask:
                             aad=aad.encode("utf-8") if aad else None,
                             key=base64.b64decode(key) if key else None,
                             nonce=base64.b64decode(nonce) if nonce else None,
+                            is_binary=True,  # Indicate this is binary file data
                         )
                         # Return as base64 for file download
-                        return jsonify({
-                            **result,
-                            "fileData": result.get("plaintextBase64", "")
-                        })
+                        return jsonify(
+                            {**result, "fileData": result.get("plaintextBase64", "")}
+                        )
                 except Exception as exc:  # noqa: BLE001
                     return jsonify({"error": str(exc)}), 400
-        
+
         # JSON payload (text mode)
         payload = request.get_json(force=True)
         action = payload.get("action", "encrypt")
