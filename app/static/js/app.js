@@ -327,6 +327,8 @@ async function handleKeygen(type) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ type }),
         });
+
+        // Clear previous content
         keygenDisplay.innerHTML = `
         <div class="field">
             <div class="field-label">Тип ключа</div>
@@ -334,13 +336,28 @@ async function handleKeygen(type) {
         </div>
         <div class="field">
             <div class="field-label">Публичный ключ</div>
-            <div class="field-value long">${payload.publicKeyPem.substring(0, 200)}...</div>
+            <div class="key-field">
+                <div class="field-value long key-content" id="public-key">${payload.publicKey}</div>
+                <button class="copy-btn" id="copy-public-key">📋 Копировать</button>
+            </div>
         </div>
         <div class="field">
             <div class="field-label">Приватный ключ</div>
-            <div class="field-value long">${payload.privateKeyPem.substring(0, 200)}...</div>
+            <div class="key-field">
+                <div class="field-value long key-content" id="private-key">${payload.privateKey}</div>
+                <button class="copy-btn" id="copy-private-key">📋 Копировать</button>
+            </div>
         </div>
     `;
+
+
+        document.getElementById("copy-public-key").addEventListener("click", async function () {
+            await copyToClipboard("public-key", this);
+        });
+        document.getElementById("copy-private-key").addEventListener("click", async function () {
+            await copyToClipboard("private-key", this);
+        });
+
         renderJson(keygenOutput, payload);
     } catch (error) {
         keygenDisplay.innerHTML = `<div class="field"><div class="field-value" style="color: #ff6b6b;">${error.message}</div></div>`;
@@ -348,7 +365,50 @@ async function handleKeygen(type) {
     }
 }
 
-// Performance visualization
+async function copyToClipboard(elementId, button) {
+    const element = document.getElementById(elementId);
+    const text = element.textContent;
+
+    try {
+        await navigator.clipboard.writeText(text);
+        const originalText = button.textContent;
+        button.textContent = "✅ Скопировано!";
+        button.style.background = "#7ed321";
+        setTimeout(() => {
+            button.textContent = originalText;
+            button.style.background = "";
+        }, 2000);
+    } catch (err) {
+
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            const originalText = button.textContent;
+            button.textContent = "✅ Скопировано!";
+            button.style.background = "#7ed321";
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.background = "";
+            }, 2000);
+        } catch (fallbackErr) {
+            button.textContent = "❌ Ошибка копирования";
+            button.style.background = "#ff6b6b";
+            setTimeout(() => {
+                button.textContent = "📋 Копировать";
+                button.style.background = "";
+            }, 2000);
+        }
+        document.body.removeChild(textArea);
+    }
+}
+
+
+window.copyToClipboard = copyToClipboard;
+
+
 let perfChart = null;
 
 async function handlePerformance(algorithm) {

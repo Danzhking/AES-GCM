@@ -13,8 +13,3 @@ def test_ecc_key_generation() -> None:
     result = generate_ecc_keypair("SECP256R1")
     assert result["curve"] == "SECP256R1"
     assert "BEGIN PRIVATE KEY" in result["privateKeyPem"]
-
-
-
-
-
