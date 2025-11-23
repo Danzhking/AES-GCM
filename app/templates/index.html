@@ -11,12 +11,12 @@
 
 <body>
     <header>
-        <h1>🔐 Актуальные алгоритмы шифрования</h1>
-        <p>AES-GCM, ChaCha20-Poly1305, RSA, ECC</p>
+        <h1>🔐 Актуальные симметричные алгоритмы шифрования</h1>
+        <p>AES-GCM, ChaCha20-Poly1305</p>
     </header>
 
     <main>
-        <section class="card">
+        <section class="card main-card">
             <h2>📝 Симметричное шифрование</h2>
             <div class="input-mode-toggle">
                 <button class="mode-btn active" data-mode="text">Текст</button>
@@ -72,20 +72,6 @@
                 </div>
                 <pre id="symmetric-output" class="json-output" style="display: none;">—</pre>
             </div>
-        </section>
-
-        <section class="card">
-            <h2>🔑 Генерация асимметричных ключей</h2>
-            <div class="keygen-controls">
-                <button data-key-type="RSA" class="keygen-btn">RSA (2048)</button>
-                <button data-key-type="ECC" class="keygen-btn">ECC (SECP256R1)</button>
-            </div>
-            <div class="result-header">
-                <h3>Результат</h3>
-                <button id="toggle-keygen-json" class="toggle-btn">📄 Показать JSON</button>
-            </div>
-            <div id="keygen-display" class="result-display"></div>
-            <pre id="keygen-output" class="json-output" style="display: none;">—</pre>
         </section>
 
         <section class="card perf-section">

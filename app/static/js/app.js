@@ -10,8 +10,6 @@ const fileInput = document.getElementById("file-input");
 const fileInfo = document.getElementById("file-info");
 const symmetricOutput = document.getElementById("symmetric-output");
 const resultContent = document.getElementById("result-content");
-const keygenOutput = document.getElementById("keygen-output");
-const keygenDisplay = document.getElementById("keygen-display");
 const perfTableBody = document.querySelector("#perf-table tbody");
 const perfChartContainer = document.getElementById("perf-chart-container");
 const textMode = document.getElementById("text-mode");
@@ -319,52 +317,6 @@ async function handleFileDecrypt() {
     }
 }
 
-// Keygen handler
-async function handleKeygen(type) {
-    try {
-        const payload = await callApi("/api/keygen", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ type }),
-        });
-
-        // Clear previous content
-        keygenDisplay.innerHTML = `
-        <div class="field">
-            <div class="field-label">Тип ключа</div>
-            <div class="field-value">${type}</div>
-        </div>
-        <div class="field">
-            <div class="field-label">Публичный ключ</div>
-            <div class="key-field">
-                <div class="field-value long key-content" id="public-key">${payload.publicKey}</div>
-                <button class="copy-btn" id="copy-public-key">📋 Копировать</button>
-            </div>
-        </div>
-        <div class="field">
-            <div class="field-label">Приватный ключ</div>
-            <div class="key-field">
-                <div class="field-value long key-content" id="private-key">${payload.privateKey}</div>
-                <button class="copy-btn" id="copy-private-key">📋 Копировать</button>
-            </div>
-        </div>
-    `;
-
-
-        document.getElementById("copy-public-key").addEventListener("click", async function () {
-            await copyToClipboard("public-key", this);
-        });
-        document.getElementById("copy-private-key").addEventListener("click", async function () {
-            await copyToClipboard("private-key", this);
-        });
-
-        renderJson(keygenOutput, payload);
-    } catch (error) {
-        keygenDisplay.innerHTML = `<div class="field"><div class="field-value" style="color: #ff6b6b;">${error.message}</div></div>`;
-        keygenOutput.textContent = error.message;
-    }
-}
-
 async function copyToClipboard(elementId, button) {
     const element = document.getElementById(elementId);
     const text = element.textContent;
@@ -574,29 +526,11 @@ document.getElementById("toggle-json")?.addEventListener("click", () => {
     }
 });
 
-document.getElementById("toggle-keygen-json")?.addEventListener("click", () => {
-    const output = keygenOutput;
-    const btn = document.getElementById("toggle-keygen-json");
-    if (output.style.display === "none") {
-        output.style.display = "block";
-        btn.textContent = "👁️ Скрыть JSON";
-    } else {
-        output.style.display = "none";
-        btn.textContent = "📄 Показать JSON";
-    }
-});
-
 // Event listeners
 document.getElementById("encrypt-btn")?.addEventListener("click", handleEncrypt);
 document.getElementById("decrypt-btn")?.addEventListener("click", handleDecrypt);
 document.getElementById("file-encrypt-btn")?.addEventListener("click", handleFileEncrypt);
 document.getElementById("file-decrypt-btn")?.addEventListener("click", handleFileDecrypt);
-document
-    .querySelector("[data-key-type='RSA']")
-    ?.addEventListener("click", () => handleKeygen("RSA"));
-document
-    .querySelector("[data-key-type='ECC']")
-    ?.addEventListener("click", () => handleKeygen("ECC"));
 document
     .getElementById("perf-aes")
     ?.addEventListener("click", () => handlePerformance("AES-GCM"));

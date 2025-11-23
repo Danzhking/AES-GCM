@@ -37,10 +37,12 @@ header p {
 }
 
 main {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 2rem;
-    max-width: 1400px;
+    max-width: 1000px;
     margin: 0 auto;
+    align-items: center;
 }
 
 .card {
@@ -51,11 +53,24 @@ main {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(8px);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width: 100%;
 }
 
 .card:hover {
     transform: translateY(-2px);
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.45);
+}
+
+.card:first-child,
+.main-card {
+    max-width: 1000px;
+    margin: 0 auto;
+    order: 1;
+}
+
+.main-card {
+    border: 2px solid rgba(102, 252, 241, 0.3);
+    box-shadow: 0 15px 50px rgba(102, 252, 241, 0.1);
 }
 
 .card h2 {
@@ -295,16 +310,19 @@ button.secondary:hover {
 }
 
 .perf-section {
-    grid-column: span 2;
+    width: 100%;
+    max-width: 1000px;
+    order: 2;
 }
 
 @media (min-width: 960px) {
     main {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 1200px;
     }
 
-    .perf-section {
-        grid-column: span 2;
+    .card:first-child,
+    .main-card {
+        max-width: 1000px;
     }
 }
 
